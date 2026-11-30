@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>에르핀의 모험</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
+<style>
+  :root {
+    --font-body: "Pretendard Variable", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+    --font-display: "Jua", var(--font-body);
+    --bg: #f6f5f2; --panel: #ffffff; --ink: #1d1d1f; --sub: #6b6b70; --line: #e2e0da;
+    --accent: #3b5bdb; --good: #2b8a3e; --bad: #c92a2a; --warn: #e67700;
+    --e-광기: #e03131; --e-냉정: #1c7ed6; --e-순수: #2f9e44; --e-활발: #f2b705; --e-우울: #7048e8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #16161a; --panel: #212127; --ink: #ececf1; --sub: #9a9aa3; --line: #34343c; --accent: #748ffc; }
+  }
+  :root[data-theme="dark"] { --bg: #16161a; --panel: #212127; --ink: #ececf1; --sub: #9a9aa3; --line: #34343c; --accent: #748ffc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body); }
+  main { max-width: 760px; margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px)); }
+  h1, h2, button.primary { font-family: var(--font-display); font-weight: 400; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 4px 0 4px; }
+  h1 .sub { font-family: var(--font-body); }
+  button.primary { font-size: 17px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  .sub { color: var(--sub); font-size: 13px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin: 12px 0; }
+  button.mini { padding: 3px 8px; font-size: 13px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 10px; padding: 10px 14px; cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--panel); text-align: left; width: 100%; }
+  .card:hover:not(:disabled) { border-color: var(--accent); }
+  .el { display: inline-block; min-width: 2.4em; text-align: center; padding: 1px 6px; border-radius: 6px; color: #fff; font-size: 12px; font-weight: 600; }
+  .tag { display: inline-block; padding: 1px 6px; border-radius: 6px; border: 1px solid var(--line); font-size: 12px; color: var(--sub); }
+  .stars { color: var(--warn); letter-spacing: 1px; }
+  .party { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--line); border-radius: 10px; padding: 4px 8px; font-size: 13px; background: var(--panel); }
+  .chip.host { border-color: var(--accent); }
+  .syn { font-size: 12px; color: var(--sub); }
+  .legend { font-size: 13px; margin: 6px 0 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .mu { font-size: 12px; margin-top: 4px; display: flex; gap: 10px; }
+  .bar { height: 7px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 3px; position: relative; }
+  .bar > i { display: block; height: 100%; background: var(--good); transition: width .08s linear; }
+  .bar > b { position: absolute; top: 0; left: 0; height: 100%; background: #74c0fc; opacity: .8; }
+  .sp { height: 3px; background: var(--line); border-radius: 2px; margin-top: 2px; }
+  .sp > i { display: block; height: 100%; background: var(--warn); }
+  .fighter { border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; margin-bottom: 6px; font-size: 13px; }
+  .fighter.dead { opacity: .35; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .progress { display: flex; gap: 4px; margin-top: 6px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+  .progress span.done { background: var(--accent); }
+  .code { font: 600 20px/1.2 ui-monospace, Menlo, monospace; letter-spacing: 1px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  td, th { border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: left; vertical-align: top; }
+  .ok { color: var(--good); } .no { color: var(--bad); }
+  details summary { cursor: pointer; color: var(--sub); }
+  pre { white-space: pre-wrap; font-size: 12px; }
+  @media (max-width: 520px) { .cols { grid-template-columns: 1fr; } }
+  .battle-panel { padding: 12px; }
+  .battle-head { justify-content: space-between; margin-bottom: 8px; }
+  .battle-head h2 { margin: 0; }
+  .arena { position: relative; height: clamp(172px, 27vw, 225px); isolation: isolate; overflow: hidden; border: 1px solid #849b86; border-radius: 10px;
+    background: radial-gradient(ellipse at 50% 100%, #e6edc4 0 27%, transparent 66%), linear-gradient(#c9e2d8 0 32%, #b8d2a6 33%, #dbe6b9 100%); }
+  .arena::before { content: ""; position: absolute; z-index: -1; inset: 35% -45% -55%; transform: perspective(200px) rotateX(42deg); transform-origin: top;
+    background: repeating-linear-gradient(90deg, transparent 0 63px, #52775524 64px 65px), repeating-linear-gradient(0deg, transparent 0 27px, #52775524 28px 29px); }
+  .arena-label { position: absolute; top: 8px; font-weight: 700; color: #253a2c; font-size: 12px; }
+  .arena-label.ally { left: 10px; } .arena-label.enemy { right: 10px; }
+  .arena-unit { position: absolute; left: var(--x); top: var(--y); z-index: var(--z); width: clamp(26px, 8.5%, 67px); height: 38%; transform: translate(-50%, -82%); display: grid; align-items: end; justify-items: center; }
+  .arena-unit.down { opacity: .27; filter: grayscale(1); }
+  .arena-unit::before { content: ""; position: absolute; inset: auto 5% 0; height: 16%; border-radius: 50%; background: #34433645; }
+  .arena-unit.host::before { background: #fff2b888; border: 2px solid #a56722; }
+  .unit-token { position: relative; z-index: 1; display: grid; place-items: center; width: clamp(25px, 80%, 49px); aspect-ratio: 1; margin-bottom: 6px;
+    border: 2px solid #24493e; border-radius: 36%; background: #e8f6e8; color: #24493e; box-shadow: 0 2px 0 #24493e70; font-weight: 800; font-size: clamp(10px, 2.4vw, 14px); }
+  .unit-token.tank { border-radius: 24%; }
+  .unit-token.dealer { border-radius: 50%; }
+  .unit-token.support { border-radius: 50% 22% 50% 22%; }
+  .unit-token.enemy { background: #f2e4f0; color: #543b60; border-color: #543b60; box-shadow: 0 2px 0 #543b6070; }
+  .unit-token.host { border: 2px solid #875521; background: #ffe9a7; color: #62401e; box-shadow: 0 2px 0 #87552170; }
+  .unit-number { z-index: 2; position: absolute; bottom: -15px; padding: 0 4px; border-radius: 5px; background: #263b2d; color: white; white-space: nowrap; font: 700 10px/14px system-ui; }
+  .arena-unit.host .unit-number { background: #754a1f; }
+  .arena-fx { z-index: 3; position: absolute; left: 50%; bottom: 20%; font: 800 clamp(18px, 4vw, 38px)/1 system-ui; transform: translate(-50%, var(--lift)); opacity: var(--fade); text-shadow: 0 1px 2px #10241f, 0 0 5px #10241f; pointer-events: none; }
+  .arena-fx.hit { color: #ffdb94; } .arena-fx.heal { color: #b8f7b5; } .arena-fx.guard { color: #b8f2ff; }
+  .battle-controls { justify-content: space-between; margin-top: 8px; }
+  .health-head { font-size: 14px; margin: 8px 0 6px; }
+  .health-side { min-width: 0; }
+  .health-cards .fighter { display: grid; gap: 2px; margin-bottom: 4px; padding: 4px 6px; }
+  .health-cards .fighter.host { border-color: var(--accent); }
+  .fighter-line { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
+  .fighter-line > .hp-count { margin-left: auto; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fighter-marker { padding: 0 3px; border-radius: 4px; background: var(--ink); color: var(--panel); font-size: 10px; white-space: nowrap; }
+  .health-cards .fighter.effect-hit { border-color: var(--warn); } .health-cards .fighter.effect-heal { border-color: var(--good); } .health-cards .fighter.effect-guard { border-color: #4792c9; }
+  #battleHistoryList { max-height: 230px; overflow: auto; overflow-wrap: anywhere; }
+  #battleHistoryList ol { padding-inline-start: 1.6em; }
+  #battleHistoryList li { padding-block: 1px; }
+  @media (max-width: 520px) {
+    .health-cards .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+    .health-cards .fighter-line { font-size: 12px; }
+    .health-cards .fighter-line > .hp-count { font-size: 12px; }
+    .arena-label { font-size: 11px; }
+  }
+
+  /* 에셋 없이도 말판·말·기록지가 구분되는 전투 화면 */
+  :root { --board-border:#514627; --board-paper:#fff9e9; --board-ink:#3e321f; --action-ink:#fff; }
+  @media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { --action-ink:#16161a; } }
+  :root[data-theme="dark"] { --action-ink:#16161a; }
+  button.primary { color:var(--action-ink); }
+  button:focus-visible, summary:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
+  .el[data-el="활발"], .el[data-el="순수"] { color:#1d1d1f; }
+  .el[data-el="광기"] { background:#bd2828; }
+  .el[data-el="냉정"] { background:#1467a9; }
+  .el[data-el="우울"] { background:#6434bd; }
+  .el[data-el="공명"] { background:#6b6b75; }
+  .el[data-el="순수"] { background:var(--e-순수); }
+  .el[data-el="활발"] { background:var(--e-활발); }
+  .battle-panel { padding:14px; border-radius:18px; }
+  .battle-head h2 { font-size:23px; }
+  .battle-kicker { font-size:10px; font-weight:800; letter-spacing:.15em; color:var(--sub); text-transform:uppercase; }
+  #battleTime { padding:4px 9px; border:1px solid var(--line); border-radius:999px; font-variant-numeric:tabular-nums; }
+  .arena { height:clamp(192px,32vw,260px); border:2px solid var(--board-border); border-radius:14px;
+    box-shadow:0 3px 0 #51462750; background:linear-gradient(90deg,#e2ebd4b5 0 49.5%,transparent 49.5% 50.5%,#f1dfd4b0 50.5% 100%), #faf0d7; }
+  .arena::before { inset:0; transform:none; background:radial-gradient(#63523835 .9px,transparent 1px) 0 0/16px 16px; }
+  .arena::after { content:""; position:absolute; left:50%; top:16%; bottom:9%; border-left:1px dashed #51462765; }
+  .arena-label { border:1px solid #51462765; border-radius:999px; padding:2px 8px; background:var(--board-paper); color:var(--board-ink); }
+  .arena-unit { width:clamp(28px,8.5%,60px); }
+  .unit-token { width:clamp(24px,76%,46px); margin-bottom:4px; }
+  .arena-unit.live-heal .unit-token { outline:3px solid #30653b; outline-offset:2px; }
+  .arena-unit.live-guard .unit-token { outline:3px solid #17688a; outline-offset:2px; }
+  .arena-unit.live-hit .unit-token { outline:2px solid #9d5925; outline-offset:1px; }
+  .unit-number { bottom:-12px; font-family:var(--font-body); font-size:11px; padding:0 5px; }
+  .unit-number small { font-size:9px; margin-right:3px; opacity:.85; }
+  .battle-signal { margin-top:10px; padding:8px 10px; min-height:43px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px;
+    border-radius:10px; border:1px solid #d3bd84; background:var(--board-paper); color:var(--board-ink); }
+  .signal-label { font-size:11px; font-weight:800; border-radius:6px; padding:2px 5px; background:#eadbbc; white-space:nowrap; }
+  .signal-detail { font-size:13px; font-weight:650; overflow-wrap:anywhere; }
+  .health-head { font-size:16px; margin-top:13px; }
+  .health-cards .fighter { padding:7px; border-radius:9px; }
+  .health-side > .sub { font-weight:700; margin-bottom:4px; }
+  .health-cards .fighter.host { box-shadow:inset 3px 0 var(--accent); }
+  .health-cards .fighter.dead { opacity:1; border-style:dashed; }
+  .fighter-role { font-size:11px; color:var(--sub); }
+  .battle-recap { margin-top:12px; padding:12px; border:1px solid var(--line); border-radius:12px; }
+  .battle-recap[hidden], .battle-controls[hidden] { display:none; }
+  .recap-title { font-size:18px; }
+  .recap-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; margin:8px 0; }
+  .recap-grid div { border:1px solid var(--line); border-radius:8px; padding:7px 9px; }
+  .recap-grid strong { display:block; font-size:17px; }
+  .recap-actions { justify-content:flex-end; margin-top:8px; }
+  @media (max-width:520px) {
+    .unit-number { font-size:10px; }
+    .unit-number small { display:none; }
+    .unit-token { width:clamp(22px,81%,35px); }
+    .arena-unit { width:clamp(27px,10%,48px); }
+    .health-cards .fighter { padding:5px; }
+  }
+
+  .trial-intro { background:var(--board-paper); border:1px solid #d3bd84; color:var(--board-ink); }
+  .trial-intro .sub { color:#66573b; }
+  .trial-name { margin:0 0 6px; font-size:22px; }
+  .trial-ally { border-color:var(--accent); }
+  .trial-recap .recap-grid { margin-bottom:3px; }
+  .unit-token.monster { border-radius:11px 11px 15px 15px; border-color:#6e4331; background:#fbe3d2; color:#583422; }
+  .unit-token.monster.leader { background:#f7c18b; border-width:3px; }
+  @media (max-width:520px) { .unit-number .monster-name { display:none; } }
+
+  /* 캐릭터형 전투 표시: 고정 진형 + 움직이는 SVG 배우. 계산 엔진과 분리. */
+  .arena { height:clamp(280px,46vw,370px); overflow:hidden;
+    background:radial-gradient(ellipse at 50% 115%,#dbcf83 0 19%,transparent 62%),
+      linear-gradient(180deg,#9cd7e4 0 34%,#9acba0 35% 64%,#9ac16f 65% 100%); }
+  .arena::before { inset:0;transform:none;background:
+    radial-gradient(ellipse at 12% 56%,#3d855c 0 13%,transparent 14%),
+    radial-gradient(ellipse at 88% 48%,#3f885f 0 12%,transparent 13%),
+    linear-gradient(90deg,#4a785b55 0 5%,transparent 18% 82%,#4a785b55 95%); }
+  .arena::after { border-left:1px dashed #507a5163;top:25%;bottom:17%; }
+  .arena-label { background:#fcf8e4df; z-index:20; }
+  .arena-unit.actor { width:clamp(49px,12%,86px);height:37%; transform:translate(-50%,-77%);pointer-events:none; }
+  .arena-unit.actor::before { content:"";position:absolute;inset:auto 9% 5%;height:9%;border-radius:50%;background:#30462d44; }
+  .actor-body { position:absolute;inset:0 0 16%;display:flex;align-items:flex-end;justify-content:center;
+    transform-origin:50% 90%;animation:actor-idle 2.2s ease-in-out infinite;animation-delay:var(--phase); }
+  .actor-sprite { width:100%;max-height:100%;overflow:visible;filter:drop-shadow(0 3px 2px #30472955); }
+  .actor.enemy .actor-sprite { transform:scaleX(-1); }
+  .actor.action-hit .actor-body {animation:actor-hit .26s ease-out both;animation-delay:var(--action-delay);}
+  .actor.action-cast .actor-body,.actor.action-attack .actor-body {animation:actor-cast .38s ease-out both;animation-delay:var(--action-delay);}
+  .actor.action-heal .actor-sprite {filter:drop-shadow(0 0 9px #b1ffbe);}
+  .actor.action-guard .actor-sprite {filter:drop-shadow(0 0 9px #a5ecff);}
+  .actor.down {opacity:.35;filter:grayscale(1);}
+  .actor.down .actor-body {animation:none;transform:rotate(75deg) translateY(12px);}
+  .actor-label {position:absolute;z-index:3;bottom:5%;left:50%;transform:translateX(-50%);
+    font:700 clamp(9px,1.6vw,12px)/1.25 var(--font-body);white-space:nowrap;background:#183824ca;color:white;
+    padding:2px 4px;border-radius:5px;max-width:135%;text-overflow:ellipsis;overflow:hidden;}
+  .actor.host .actor-label {background:#9d6320;}
+  .actor-bars {position:absolute;z-index:4;bottom:-9%;left:4%;width:92%;display:grid;gap:2px;}
+  .actor-hp,.actor-sp {display:block;position:relative;width:100%;height:6px;border-radius:4px;border:1px solid #172a20;background:#27332d;overflow:hidden;}
+  .actor-hp i,.actor-hp b,.actor-sp i {position:absolute;left:0;top:0;bottom:0;display:block;}
+  .actor-hp i {background:#5ddd6a;}.actor-hp b {background:#88d8ff9e;}
+  .actor-sp {height:4px;}.actor-sp i {background:#83a8ff;}
+  .actor-pop {position:absolute;z-index:8;top:4%;left:50%;font:900 clamp(16px,3vw,26px)/1 var(--font-display);
+    color:#fff0b1;-webkit-text-stroke:1px #814822;text-shadow:0 2px 3px #713c28;animation:actor-pop .43s ease-out both;animation-delay:var(--action-delay);white-space:nowrap;}
+  .actor-pop.heal {color:#bcffd0;-webkit-text-stroke:1px #2f7c46;}.actor-pop.guard {color:#c5edff;-webkit-text-stroke:1px #38718c;}
+  .actor-pop.boost {color:#fff8a0;-webkit-text-stroke:1.5px #b04416;font-size:clamp(20px,3.5vw,31px);}
+  .actor-pop.spgain {color:#8de8ff;-webkit-text-stroke:1px #19618c;font-size:clamp(12px,2vw,19px);}
+  .actor-pop.buff {color:#e8ffbc;-webkit-text-stroke:1px #30763c;font-size:clamp(12px,2vw,18px);}
+  .actor.action-boost .actor-sprite {filter:drop-shadow(0 0 10px #ffbd4d);}
+  .actor.action-spgain .actor-sprite {filter:drop-shadow(0 0 8px #67d7ff);}
+  .actor.action-buff .actor-sprite {filter:drop-shadow(0 0 8px #8ae6a2);}
+  .battle-stats {margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;}
+  .battle-stats summary {font-weight:700;cursor:pointer;}
+  .battle-stats .health-cards {margin-top:8px;}
+  @keyframes actor-idle {0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes actor-hit {0%{transform:translateX(0)}45%{transform:translateX(-7px) rotate(-9deg)}100%{transform:translateX(0)}}
+  @keyframes actor-cast {0%{transform:translateX(0) scale(1)}45%{transform:translateX(9px) scale(1.12)}100%{transform:translateX(0) scale(1)}}
+  @keyframes actor-pop {0%{opacity:0;transform:translate(-50%,14px) scale(.7)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-17px) scale(1.12)}}
+  @media (max-width:520px) {.arena{height:300px}.arena-unit.actor{width:clamp(43px,14%,65px)}.actor-label{font-size:9px}.actor-pop{font-size:16px}}
+  .mode-title {display:flex;align-items:flex-start;gap:10px;margin:20px 2px 8px;padding-top:12px;border-top:1px solid var(--line);}
+  .mode-title strong {font-size:16px;}.mode-title p {margin:2px 0 0;}
+  .mode-badge {display:inline-block;padding:3px 8px;border-radius:7px;white-space:nowrap;font-size:12px;font-weight:800;}
+  .mode-badge.main {background:#e6f1ff;color:#174ba3;}
+  .mode-badge.experiment {background:#fff0d5;color:#894f0a;}
+  .experiment-mode {border-style:dashed;border-color:#e0bd75;}
+  .main-mode {border-left:4px solid var(--accent);}
+  @media (prefers-reduced-motion:reduce){.actor-body,.actor-pop{animation:none!important}}
+
+</style>
+</head>
+<body>
+<main>
+  <h1>에르핀의 모험 <span class="sub">프로토타입</span></h1>
+  <div class="sub">본편은 영입·파티 구성 모험, 실험실은 고정 파티 비교 및 수치 검증용으로 구분했습니다.</div>
+  <div class="sub" style="font-size:12px">비공식 팬 제작 · 트릭컬 리바이브 지원용 프로토타입. 캐릭터는 자체 제작 임시 SVG 애니메이션으로 표시 · 트릭컬 노트 피해 산식 참고 · 3성 100레벨 실측 12명/미수집 사도 역할별 임시값 · 6학년/스킬 10레벨 기준(스킬 계수는 검증 중) · 어사이드/아티팩트/스펠 전투 미적용 · 몬스터 및 수치 환산은 데모용</div>
+
+  <div id="hud" class="panel" hidden></div>
+  <div id="screen"></div>
+
+  <details class="panel" id="battleHistory">
+    <summary>전투 히스토리</summary>
+    <div class="sub" id="battleHistoryList"><p>전투를 시작하면 주요 사건과 결과가 여기에 표시됩니다.</p></div>
+  </details>
+  <details class="panel">
+    <summary>게임 규칙</summary>
+    <div id="rules"></div>
+  </details>
+  <details class="panel">
+    <summary><span class="mode-badge experiment">실험용</span> 반복 시뮬레이션 · 균형 검증</summary>
+    <p class="sub">개발 중 전투 수치 확인을 위한 도구입니다. 본편 플레이 결과·업적에는 영향을 주지 않습니다.</p>
+    <div class="row" style="margin-top:8px">
+      <label>판 수 <input id="simN" type="number" value="500" min="50" max="5000" step="50" style="width:90px"></label>
+      <button id="simRun">돌리기</button>
+    </div>
+    <pre id="simOut" class="sub"></pre>
+  </details>
+</main>
+
+<script src="data/apostles.browser.js"></script>
+<script src="data/apostle-stats.browser.js"></script>
+<script src="data/skill-lv10.browser.js"></script>
+  <script src="data/combat-content.browser.js"></script>
+<script src="units.js"></script>
+<script src="combat-core.js"></script>
+<script src="game.js"></script>
+<script src="battle-visuals.js"></script>
+<script src="sim.js"></script>
+<script>
+(function () {
+  'use strict';
+  const C = Game.CONFIG, U = Game.unitById;
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let run = null, playing = null;
+
+  const elTag = el => `<span class="el" data-el="${el}">${el}</span>`;
+  const stars = n => `<span class="stars">${'★'.repeat(n)}</span>`;
+  const bossBadge = b => b.eldain ? '<span class="tag" style="border-color:var(--warn);color:var(--warn)">엘다인 · 특별 영입</span>' : stars(b.tier);
+  const roleName = r => C.T4.roles[r].name;
+  const rowName = u => ['전열', '중열', '후열'][u.row != null ? u.row : C.T4.roles[u.role].row];
+  // 사도의 스킬·패시브 한 줄 요약
+  const skillLine = u => {
+    const parts = [];
+    if (u.low) parts.push(`저학년: ${esc(u.low.name)}`);
+    if (u.high) parts.push(`고학년: ${esc(u.high.name)}`);
+    if (u.aside) parts.push('어사이드 A1·A2·A3 장착');
+    if (u.passive) parts.push(`패시브: ${esc(u.passive.name)}`);
+    const tags = (u.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join(' ');
+    return `<div class="sub">${parts.join(' · ')}</div>${tags ? `<div>${tags}</div>` : ''}`;
+  };
+  const beats = (a, b) => (C.T5.strongAgainst[a] || []).includes(b);
+  // 상성 한눈에 보기
+  const legend = () => `<div class="legend">${elTag('광기')} → ${elTag('순수')} → ${elTag('냉정')} → ${elTag('광기')} <span class="sub" style="margin:0 6px">·</span> ${elTag('활발')} ↔ ${elTag('우울')} <span class="sub">(화살표 쪽을 이김)</span></div>`;
+  // 우리 파티와 이 상대의 상성
+  const matchup = el => {
+    const good = [], bad = [];
+    run.party.forEach(m => { const me = U[m.id].element; if (beats(me, el)) good.push(me); if (beats(el, me)) bad.push(me); });
+    return `<div class="mu"><span class="ok">▲ 우리가 유리 ${good.length}명</span> <span class="no">▼ 불리 ${bad.length}명</span></div>`;
+  };
+  const strongText = el => {
+    const s = C.T5.strongAgainst; const weak = Object.keys(s).filter(k => s[k].includes(el));
+    return `강함: ${(s[el] || []).join(', ') || '-'} · 약함: ${weak.join(', ') || '-'}`;
+  };
+
+  // 기록은 판 종류별로 따로: 에르핀 판(기본) / 무작위 호스트 판
+  const modeKey = r => (r && r.randomHost) ? '-random' : '';
+  // 도감 (판을 넘어 누적, 회차 호스트 판만): 영입해 본 목록 사도
+  const listMembers = () => [...new Set(C.R0.parties.flatMap(p => p.core.concat(p.oneOf)))];
+  function loadDex() { try { return new Set(JSON.parse(localStorage.getItem('rl-dex') || '[]')); } catch (e) { return new Set(); } }
+  function saveAch(set, r) {
+    try {
+      const k = 'rl-ach' + modeKey(r); const all = new Set([...JSON.parse(localStorage.getItem(k) || '[]'), ...set]);
+      if (r && !r.randomHost) {
+        const dex = loadDex(); const L = new Set(listMembers());
+        r.log.forEach(e => { if ((e.type === 'recruit' && L.has(e.id)) || (e.type === 'swap' && L.has(e.in))) dex.add(e.type === 'swap' ? e.in : e.id); });
+        localStorage.setItem('rl-dex', JSON.stringify([...dex]));
+        if (listMembers().every(id => dex.has(id))) all.add('dex-apostles');
+        if (C.R0.parties.every(p => all.has('party-' + p.id))) all.add('dex-parties');
+      }
+      localStorage.setItem(k, JSON.stringify([...all]));
+    } catch (e) {}
+  }
+  function loadAch(random) { try { return new Set(JSON.parse(localStorage.getItem('rl-ach' + (random ? '-random' : '')) || '[]')); } catch (e) { return new Set(); } }
+  function loadBest(random) { try { return +localStorage.getItem('rl-best' + (random ? '-random' : '')) || 0; } catch (e) { return 0; } }
+  function saveBest(r, reached) { try { const k = 'rl-best' + modeKey(r); if (reached > (+localStorage.getItem(k) || 0)) localStorage.setItem(k, String(reached)); } catch (e) {} }
+
+  function hud() {
+    const h = $('hud'); if (!run) { h.hidden = true; return; }
+    h.hidden = false;
+    const counts = Game.partyCounts(run);
+    const parts = Object.entries(counts).filter(([, n]) => Game.synergyBonus(n) > 0)
+      .map(([el, n]) => `${elTag(el)} ${n}명 +${Math.round(Game.synergyBonus(n) * 100)}%`).join(' ');
+    const total = Math.round(Game.teamSynergy(run) * 100);
+    const syn = parts ? `${parts} → <b>전원 HP·주는 피해 +${total}%</b>` : '';
+    const base = C.T1.baseStages;
+    const lv = Game.curseLevel(run);
+    const prog = run.endless ? `무한 구간 ${lv} <span class="no" style="font-size:13px">저주 ${lv}단계 · 적 체력·공격 ×${Math.pow(1 + C.T6.curse, lv).toFixed(2)}</span>` : `${run.stage} / ${base} 구간`;
+    const steps = Array.from({ length: C.T1.stepsPerStage + 1 }, (_, i) => `<span class="${i < run.step || ['recruit', 'clear'].includes(run.phase) || (i === C.T1.stepsPerStage && run.phase === 'boss' && false) ? 'done' : ''}"></span>`).join('');
+    h.innerHTML = `
+      <div class="row" style="justify-content:space-between"><b>${prog}</b><span class="sub">파티 ${run.party.length} / ${C.T1.partyMax}</span></div>
+      <div class="progress">${steps}</div>
+      <div class="party" style="margin-top:8px">${run.party.map(m => {
+        const u = U[m.id];
+        return `<span class="chip ${m.host ? 'host' : ''}">${elTag(Game.memberEl(m))} <b>${esc(u.name)}</b>${u.element === '공명' ? ' <span class="sub">(공명)</span>' : ''} <span class="sub">${roleName(u.role)} · ${m.grade}학년${m.host ? ' · 호스트' : ''}${m.art ? ` · 🗡 ${esc(m.art.name)}` : ''}</span></span>`;
+      }).join('')}</div>
+      <div class="syn" style="margin-top:6px">시너지: ${syn || '없음 (같은 성격 2명부터)'}${C.HOST.rule === 'bond' && run.party.some(m => !m.host && U[m.id].element === U[run.hostId].element) ? ' <span class="tag">호스트 규칙 +1 포함</span>' : ''}</div>
+      <div class="syn">코인 <b>${run.coins}</b>${run.bag.length ? ` · 가방: ${run.bag.map(a => esc(a.name)).join(', ')}` : ''}</div>
+      ${run.items.length ? `<div class="syn">스펠: ${run.items.map(i => esc(i.name)).join(', ')}</div>` : ''}
+      ${Game.r0Progress(run).map(p => `<div class="syn">시너지 파티 목록: <b>${esc(p.name)}</b> ${p.count} / ${p.total}${p.count >= p.total ? ' <span class="ok">완성!</span>' : ''} <span class="sub">${esc(p.idea)}</span></div>`).join('')}`;
+  }
+
+  function show(html) { $('screen').innerHTML = html; hud(); }
+
+  // ─── 시작 화면 ───
+  function startScreen() {
+    $('battleHistory').open = false;
+    $('battleHistoryList').innerHTML = '<p>전투를 시작하면 주요 사건과 결과가 여기에 표시됩니다.</p>';
+    run = null; const host = U[C.HOST.unitId]; const ach = loadAch(false); const achR = loadAch(true);
+    const unlocked = ach.has('clear');
+    const GROUPS = { collect: '시너지 파티 수집 (핵심)', dex: '도감 (판을 넘어 누적)', challenge: '도전' };
+    const dexN = loadDex().size, dexT = listMembers().length;
+    const achTable = (set, random) => Object.keys(GROUPS).filter(g => !random || g === 'challenge').map(g => `<h3 style="margin:10px 0 4px">${GROUPS[g]}</h3><table>${C.T7.filter(a => a.group === g).map(a => `<tr><td>${set.has(a.id) ? '<span class="ok">달성</span>' : '<span class="sub">-</span>'}</td><td><b>${esc(a.name)}</b></td><td class="sub">${esc(a.desc)}${a.id === 'dex-apostles' ? ` (${dexN} / ${dexT})` : ''}</td><td><span class="tag">보상 ${esc(a.reward)}</span></td></tr>`).join('')}</table>`).join('');
+    show(`<div class="mode-title"><span class="mode-badge main">본편</span><div><strong>이벤트 플레이</strong><p class="sub">사도를 영입하고 파티를 구성하며 모험을 진행합니다.</p></div></div>
+    <div class="panel main-mode">
+      <h2>본편 · 모험 모드</h2>
+      <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host)} · 혼자 출발하는 주인공이라 체력·공격이 높음${host.promoteTo ? ` · 완주하면 ${esc(U[host.promoteTo].name)}(으)로 승급` : ''}</span></p>
+      ${C.HOST.ruleText ? `<p><span class="tag">호스트 규칙</span> ${esc(C.HOST.ruleText)}</p>` : ''}
+      ${C.R0.parties.map(p => `<p><span class="tag">시너지 파티 목록</span> <b>${esc(p.name)}</b>: ${esc(p.idea)}<br><span class="sub">${[host.name].concat(p.core.map(id => U[id].name)).join(' · ')} + ${p.oneOf.map(id => U[id].name).join('/')} 중 1명 · ${esc(p.why)}. 목록 사도가 보스 후보에 나오기 쉽다 (따라가지 않아도 됨)</span></p>`).join('')}
+      <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 길 ${C.T1.stepsPerStage}칸을 지나 보스와 싸운다. 전투에서 이기면 스펠 1장과 코인, 상점 칸에서 코인으로 아티팩트를 산다. 어느 전투든 지면 판이 끝난다. 1구간은 전투 칸만 나온다.</p>
+      <div class="row"><button class="primary" id="go">${esc(host.name)}(으)로 출발</button>
+      <button id="goRandom" ${unlocked ? '' : 'disabled'}>무작위 호스트로 출발</button></div>
+      <p class="sub">${unlocked ? '무작위 호스트: 엘다인을 뺀 전체 사도 중 한 명이 호스트가 됩니다. 업적과 기록은 따로 남습니다.' : '무작위 호스트는 첫 완주 뒤에 열립니다.'}</p>
+    </div>
+    <div class="panel"><h2>업적 · ${esc(host.name)} 판</h2>
+      <p class="sub">최고 도달 ${loadBest(false) || '-'}구간</p>${achTable(ach)}
+    </div>
+    ${unlocked ? `<div class="panel"><h2>업적 · 무작위 호스트 판</h2><p class="sub">최고 도달 ${loadBest(true) || '-'}구간</p>${achTable(achR, true)}</div>` : ''}
+    <div class="mode-title"><span class="mode-badge experiment">실험용</span><div><strong>조합 비교 실험실</strong><p class="sub">본편 진행·보상과 분리된 고정 파티 테스트입니다.</p></div></div>
+    <section class="panel trial-intro experiment-mode">
+      <div class="battle-kicker">실험실 · 조합 비교</div>
+      <h2 class="trial-name">같은 적, 다른 동료</h2>
+      <p class="sub">보유 사도와 상관없이 에르핀과 두 파티로 같은 몬스터 무리를 비교합니다. 본편의 영입·보상 진행에는 반영되지 않습니다.</p>
+      <button class="primary" id="trialIntro">조합 비교 실험 시작</button>
+    </section>`);
+    $('trialIntro').onclick = () => trialSelect({});
+    $('go').onclick = () => { run = Game.start(null, { frames: true }); route(); };
+    if (unlocked) $('goRandom').onclick = () => { run = Game.start(null, { frames: true, randomHost: true }); route(); };
+  }
+
+  function trialSelect(results) {
+    const other = key => key==='a' ? 'b' : 'a';
+    const label = key => key==='a' ? '셰럼 조합' : '뮤트 조합';
+    function play(key, previous=results) {
+      const bt=Game.playTrial(key);
+      const next={...previous,[key]:bt};
+      playBattle(bt,'가시덩굴 소탕 · '+label(key),() => compare(next),{
+        nextLabel:previous[other(key)] ? '두 조합 비교' : label(other(key))+' 체험',
+        next:()=>previous[other(key)] ? compare(next) : play(other(key),next),
+      });
+    }
+    function compare(next) {
+      const cards=Object.keys(Game.TRIAL_PARTIES).map(key=>{
+        const b=next[key];
+        if (!b) return '';
+        return `<div class="panel"><h2>${label(key)}</h2>
+          <p class="sub">${b.win ? '승리' : '패배'} · 에르핀 남은 체력 ${Math.ceil(b.A[0].hp)} / ${b.A[0].maxHp}</p>
+          <p>${key==='a' ? '셰럼의 받는 피해 감소 효과로 피해 <b>'+b.trial.mitigated+'</b> 경감' : '뮤트의 지속 회복으로 에르핀 SP <b>+'+Math.round(b.trial.sp)+'</b> 회복'}</p>
+          <p>마력탄 폭주 <b>${b.trial.casts}회</b></p></div>`;
+      }).join('');
+      const a=next.a?.trial, b=next.b?.trial;
+      const interpretation=a && b ? `<section class="panel" id="trialInterpretation" aria-label="파티 지원 효과 비교">
+        <h3>왜 전투 결과가 달라졌을까?</h3>
+        <p>셰럼 조합은 받는 피해를 <b>${a.mitigated}</b> 경감했고, 뮤트 조합은 에르핀의 SP를 지속적으로 <b>+${Math.round(b.sp)}</b> 회복시켰어요.</p>
+        <p><b>스킬 발동 횟수 차이: ${Math.abs(a.casts-b.casts)}회</b> · 셰럼 조합 ${a.casts}회 / 뮤트 조합 ${b.casts}회</p>
+        <p class="sub">이 전투의 관찰 결과입니다. 생존 지원과 SP 지원이 스킬 사용 및 남은 체력에 미치는 영향을 비교해 보세요. 모든 전투에서 한 조합이 더 좋다는 뜻은 아닙니다.</p>
+      </section>` : '';
+      show(`<section class="panel trial-intro"><div class="battle-kicker">사도 조합 체험</div>
+        <h2 class="trial-name">두 조합 비교</h2><p class="sub">적 편성과 적의 초기 스탯은 같아요. 셰럼과 뮤트가 에르핀을 도운 방식이 달랐어요.</p></section>
+        <div class="cols" id="trialComparison">${cards}</div>
+        ${interpretation}
+        <div class="row"><button class="primary" id="trialPickAgain">조합 다시 고르기</button><button id="trialBack">처음 화면</button></div>`);
+      $('trialBack').onclick=startScreen;
+      $('trialPickAgain').onclick=()=>trialSelect({});
+      $('trialBack').focus();
+    }
+    show(`<section class="panel trial-intro"><div class="battle-kicker">사도 조합 체험</div>
+      <h2 class="trial-name">가시덩굴 소탕</h2>
+      <p>큰 가시덩굴의 광역 공격 · 가시씨앗의 후열 견제 · 포자버섯의 회복.</p>
+      <p class="sub">두 파티의 적은 동일해요. 모두 육성 완료 설정(6학년·스킬 Lv.13 데이터·어사이드 3단계 장착)으로 시작합니다. 일부 스킬 계수와 고유 효과는 검증 중입니다. 계정 성장과 아티팩트, 단독 호스트 보정은 적용하지 않습니다.</p></section>
+      <div class="cols">${Object.entries(Game.TRIAL_PARTIES).map(([key,units])=>`<div class="panel"><h2>${label(key)}</h2>
+        <div class="party">${units.map((id,i)=>`<span class="chip ${i===2?'trial-ally':''}">${elTag(U[id].element)} <b>${esc(id)}</b></span>`).join('')}</div>
+        <p class="sub">${key==='a'?'아군이 받는 피해를 줄이는 동료':'아군 SP를 채워 주는 동료'}</p>
+        <button class="primary" data-trial="${key}">이 조합으로 전투</button></div>`).join('')}</div>
+      <button id="trialBack">처음 화면</button>`);
+    document.querySelectorAll('[data-trial]').forEach(btn=>btn.onclick=()=>play(btn.dataset.trial));
+    $('trialBack').onclick=startScreen;
+  }
+
+  function route() {
+    if (!run) return startScreen();
+    ({ 'boss-select': bossSelect, path: pathScreen, item: itemScreen, shop: shopScreen, boss: bossReady, recruit: recruitScreen, clear: clearScreen, over: resultScreen })[run.phase]();
+  }
+
+  // ─── R3 보스 선택 ───
+  function bossSelect() {
+    const party = new Set(run.party.map(m => U[m.id].element));
+    show(`<div class="panel"><h2>영입할 동료를 고르세요</h2>
+      <p class="sub">몬스터 <b>${esc(Game.enemyBoss(run).name)}</b>를 물리치면 선택한 사도가 합류합니다. ★이 높을수록 몬스터가 강하지만, 영입한 사도는 모두 동일한 육성 완료 상태로 합류합니다.</p>
+      ${legend()}
+      <div class="grid">${run.bossChoices.map((b, i) => {
+        const u = U[b.id]; const grade = Game.bossGrade(b);
+        const match = (party.has(u.element) ? '<span class="tag">파티와 같은 성격</span>' : '') + Game.r0PartyOf(run, b.id).map(n => ` <span class="tag" style="border-color:var(--accent);color:var(--accent)">${esc(n)} 멤버</span>`).join('');
+        return `<button class="card" data-i="${i}">
+          <div class="row" style="justify-content:space-between">${elTag(u.element)} ${bossBadge(b)}</div>
+          <div style="margin:6px 0"><b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${rowName(u)}</span></div>
+          ${skillLine(u)}
+          <div class="sub">영입 시 ${grade}학년${u.element === '공명' ? ' · 영입할 때 성격을 고른다' : ''}</div>
+          <div class="sub">${strongText(u.element)}</div>
+          <div style="margin-top:4px">${match}</div></button>`;
+      }).join('')}</div></div>`);
+    document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { Game.chooseBoss(run, +b.dataset.i); route(); });
+  }
+
+  // ─── R6 길 (11-27 개정: 전투 · 상점) ───
+  const gradeTag = c => `<span class="tag">${esc(c.grade)}</span>${c.adapted ? ' <span class="tag" title="데모에 없는 스탯을 뺀 각색">각색</span>' : ''}`;
+  function pathScreen() {
+    const b = run.chosenBoss; const u = U[b.id];
+    const first = run.stage === 1 && !run.endless && C.T1.firstStageBattleOnly;
+    show(`<div class="panel"><h2>갈림길 (${run.step + 1} / ${C.T1.stepsPerStage})</h2>
+      <p class="sub">이번 구간 몬스터: <b>${esc(Game.enemyBoss(run).name)}</b> · 영입 대상: ${esc(u.name)} ${bossBadge(b)}${first ? ' · 1구간은 전투 칸만' : ''}</p>
+      <div class="grid">${run.nodeChoices.map((n, i) => n === 'battle'
+        ? `<button class="card" data-i="${i}"><b>⚔ 전투</b><div class="sub">이기면 스펠 ${C.T3.spellPick}장 중 1장 + 코인 ${C.T3.battleCoins}</div><div class="sub no">지면 판 종료</div></button>`
+        : `<button class="card" data-i="${i}"><b>🛒 상점</b><div class="sub">코인으로 아티팩트(장비) 구매 · 장착</div><div class="sub">지금 코인 ${run.coins}</div></button>`).join('')}</div></div>`);
+    document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => {
+      const res = Game.chooseNode(run, +b.dataset.i);
+      if (res.battle) playBattle(res.battle, '일반 전투', route); else route();
+    });
+  }
+
+  // ─── R7 스펠 (전투 칸 보상) ───
+  function itemScreen() {
+    const g = run.lastGain; const gain = g && g.coins ? `<p class="ok">승리! 코인 +${g.coins} (지금 ${run.coins})</p>` : '';
+    show(`<div class="panel"><h2>스펠을 고르세요</h2>${gain}
+      <p class="sub">스펠은 파티 전체에 적용됩니다. 사도 학년은 6학년으로 고정됩니다.</p>
+      <div class="grid">${run.itemChoices.map((it, i) => `<button class="card" data-i="${i}">
+        <b>${esc(it.name)}</b> ${gradeTag(it)}<div class="sub">${esc(it.desc)}</div></button>`).join('')}</div>
+      <div style="margin-top:8px"><button id="skip">고르지 않기</button></div></div>`);
+    document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { Game.chooseItem(run, +b.dataset.i); route(); });
+    $('skip').onclick = () => { Game.skipItem(run); route(); };
+  }
+
+  // ─── R6 · R7 상점 칸: 아티팩트 ───
+  function shopScreen() {
+    const memberBtns = art => run.party.map(m => `<button data-eq="${art.uid}" data-to="${m.uid}" class="mini">${esc(U[m.id].name)}${m.art ? ' (교체)' : ''}</button>`).join(' ');
+    show(`<div class="panel"><h2>🛒 상점</h2>
+      <p>코인 <b>${run.coins}</b> · 아티팩트는 사도마다 ${C.T3.artifactSlots}개 장착</p>
+      <div class="grid">${run.shop.map((s, i) => `<button class="card" data-buy="${i}" ${s.sold || s.card.cost > run.coins ? 'disabled' : ''}>
+        <div class="row" style="justify-content:space-between"><b>${esc(s.card.name)}</b> <span>${s.sold ? '판매됨' : s.card.cost + ' 코인'}</span></div>
+        <div>${gradeTag(s.card)}${s.card.owner ? ` <span class="tag">애착: ${esc(s.card.owner)}</span>` : ''}</div>
+        <div class="sub">${esc(s.card.desc)}</div></button>`).join('')}</div>
+      <div class="row" style="margin-top:8px"><button id="reroll" ${run.coins < C.T3.rerollCost ? 'disabled' : ''}>다시 뽑기 (${C.T3.rerollCost} 코인)</button></div>
+      ${run.bag.length ? `<h3 style="margin-top:12px">가방 → 장착할 동료</h3>${run.bag.map(a => `<div style="margin:6px 0"><b>${esc(a.name)}</b> <span class="sub">${esc(a.desc)}</span><div class="row">${memberBtns(a)}</div></div>`).join('')}` : ''}
+      ${run.party.some(m => m.art) ? `<h3 style="margin-top:12px">장착 중</h3><div class="row">${run.party.filter(m => m.art).map(m => `<span class="chip">${esc(U[m.id].name)}: ${esc(m.art.name)} <button class="mini" data-off="${m.uid}">빼기</button></span>`).join('')}</div>` : ''}
+      <div style="margin-top:12px"><button class="primary" id="leave">상점 나가기</button></div></div>`);
+    document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { Game.buyArtifact(run, +b.dataset.buy); route(); });
+    document.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { Game.equipArtifact(run, +b.dataset.eq, +b.dataset.to); route(); });
+    document.querySelectorAll('[data-off]').forEach(b => b.onclick = () => { Game.unequipArtifact(run, +b.dataset.off); route(); });
+    $('reroll').onclick = () => { Game.rerollShop(run); route(); };
+    $('leave').onclick = () => { Game.leaveShop(run); route(); };
+  }
+
+  function bossReady() {
+    const b = run.chosenBoss; const u = U[b.id]; const m = Game.enemyBoss(run);
+    show(`<div class="panel"><h2>몬스터 보스전</h2>
+      <p>${elTag(m.element)} <b>${esc(m.name)}</b> <span class="sub">${esc(m.label)} · ${strongText(m.element)}</span></p>
+      <p class="sub">승리 후 영입: <b>${esc(u.name)}</b> ${bossBadge(b)}</p>
+      ${matchup(m.element)}
+      <button class="primary" id="fight">싸우기</button></div>`);
+    $('fight').onclick = () => { const bt = Game.fightBoss(run); playBattle(bt, '보스전', route); };
+  }
+
+  // ─── R4 영입 / R5 교체 ───
+  function recruitScreen() {
+    const b = run.chosenBoss; const u = U[b.id]; const grade = Game.bossGrade(b);
+    const full = run.party.length >= C.T1.partyMax;
+    // 공명 사도: 영입할 때 성격을 고른다 (그 성격으로 시너지 · 상성에 들어간다)
+    const res = u.element === '공명';
+    let chosenEl = res ? Game.suggestEl(run) : null;
+    const elPicker = () => res ? `<div style="margin:10px 0"><p><b>공명</b> 사도는 성격을 하나 골라 그 성격으로 싸운다. 시너지와 상성도 고른 성격으로 계산한다.</p>
+      <div class="row">${C.T5.elements.map(e => `<button class="mini ${e === chosenEl ? 'primary' : ''}" data-el-pick="${e}">${e}${e === Game.suggestEl(run) ? ' (추천)' : ''}</button>`).join('')}</div></div>` : '';
+    const bindPicker = rerender => document.querySelectorAll('[data-el-pick]').forEach(b => b.onclick = () => { chosenEl = b.dataset.elPick; rerender(); });
+    if (!full) {
+      const render = () => {
+        show(`<div class="panel"><h2>영입!</h2>
+          <p>${elTag(res ? chosenEl : u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${grade}학년</span>이(가) 동료가 되었습니다.</p>
+          ${elPicker()}
+          <button class="primary" id="ok">다음 구간으로</button></div>`);
+        bindPicker(render);
+        $('ok').onclick = () => { Game.recruit(run, null, chosenEl); route(); };
+      };
+      render();
+      return;
+    }
+    const renderFull = () => {
+      show(`<div class="panel"><h2>파티가 가득 찼습니다</h2>
+        <p>${elTag(res ? chosenEl : u.element)} <b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${grade}학년</span>과(와) 교체할 동료를 고르세요.</p>
+        ${elPicker()}
+        <div class="grid">${run.party.filter(m => !m.host).map(m => { const v = U[m.id];
+          return `<button class="card" data-uid="${m.uid}">${elTag(Game.memberEl(m))} <b>${esc(v.name)}</b> <span class="sub">${roleName(v.role)} · ${m.grade}학년</span></button>`; }).join('')}</div>
+        <div style="margin-top:8px"><button id="keep">교체하지 않기</button></div></div>`);
+      bindPicker(renderFull);
+      document.querySelectorAll('[data-uid]').forEach(b => b.onclick = () => { Game.recruit(run, +b.dataset.uid, res ? chosenEl : undefined); route(); });
+      $('keep').onclick = () => { Game.recruit(run, null); route(); };
+    };
+    renderFull();
+  }
+
+  function clearScreen() {
+    saveAch(run.achievements, run);
+    const hu = U[run.hostId];
+    show(`<div class="panel"><h2>기본 구간 완주!</h2>
+      <p>업적 <b>첫 완주</b> 달성. 무한 구간으로 계속 가며 기록에 도전할 수 있습니다. (보상 없음, 기록만)</p>
+      <p class="no">무한 구간에서는 구간마다 <b>저주</b>가 한 단계씩 쌓여 적 체력·공격이 ×${1 + C.T6.curse}씩 커집니다.</p>
+      ${hu.promoteTo ? `<p>무한 구간에 들어가면 호스트 <b>${esc(hu.name)}</b>이(가) 엘다인 <b>${esc(U[hu.promoteTo].name)}</b>(으)로 승급합니다.</p>` : ''}
+      <div class="row"><button class="primary" id="more">무한 구간으로</button><button id="stop">여기서 끝내기</button></div></div>`);
+    $('more').onclick = () => { Game.goEndless(run); route(); };
+    $('stop').onclick = () => { Game.endRun(run); run.stage++; route(); };
+  }
+
+  // ─── 결과 / 플레이 코드 ───
+  function resultScreen() {
+    saveAch(run.achievements, run);
+    const reached = Game.reachedStage(run); saveBest(run, reached);
+    const code = Game.playCode(run);
+    const record = JSON.stringify({ code, seed: run.seed, host: run.hostId, randomHost: run.randomHost, reached, party: run.party.map(m => [m.id, m.grade]), spells: run.items.map(i => i.id), artifacts: run.party.filter(m => m.art).map(m => [m.id, m.art.id]), log: run.log });
+    try { const all = JSON.parse(localStorage.getItem('rl-runs') || '[]'); all.push(record); localStorage.setItem('rl-runs', JSON.stringify(all.slice(-50))); } catch (e) {}
+    show(`<div class="panel"><h2>${run.cleared ? '기록 종료' : '패배'}</h2>
+      <p>${run.randomHost ? '<span class="tag">무작위 호스트 판</span> ' : ''}호스트 ${esc(U[run.hostId].name)} · 도달: <b>${reached}구간</b>${run.endless ? ' (무한 구간)' : ''} · 전투 ${run.battles}번</p>
+      <p>이번 판 업적: ${[...run.achievements].map(id => C.T7.find(a => a.id === id)).filter(Boolean).map(a => `${a.name} (보상 ${a.reward})`).join(', ') || '없음'}</p>
+      <p class="sub">플레이 코드 (설문에 적어 주세요)</p>
+      <div class="code">${code}</div>
+      <div class="row" style="margin-top:10px"><button class="primary" id="again">다시 하기</button><button id="copy">기록 복사</button></div>
+      <details style="margin-top:8px"><summary>이번 판 기록</summary><pre>${esc(JSON.stringify(run.log, null, 1))}</pre></details></div>`);
+    $('again').onclick = startScreen;
+    $('copy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(record); $('copy').textContent = '복사됨'; };
+  }
+
+  // ─── 전투 재생 (전투 계산은 game.js의 기존 프레임을 그대로 사용) ───
+  function playBattle(bt, title, done, options = {}) {
+    if (playing) clearInterval(playing);
+    let i = 0, speed = 1, last = -1; const recent = [], effects = new Map(), casts = new Map();
+    let eventCount = 0, hostMoment = '', assistUntil = 0;
+    const hostIndex = bt.A.findIndex(x => x.host);
+    const host = bt.A[hostIndex];
+    const teams = [
+      { team: bt.A, key: 'a', prefix: '아', label: '우리 파티', css: 'ally' },
+      { team: bt.B, key: 'b', prefix: '적', label: '몬스터', css: 'enemy' },
+    ];
+    // 같은 줄 인원이 늘면 두 슬롯으로 분산한다. 카드 번호는 전장과 동일하다.
+    for (const g of teams) {
+      const rows = [0, 0, 0];
+      g.slots = g.team.map((x, k) => {
+        const n = rows[x.row]++;
+        const col = 39 - x.row * 12 - Math.floor(n / 3) * 5;
+        return { x, k, left: g.key === 'a' ? col : 100 - col, top: [63, 35, 87][n % 3], name: g.prefix + (k + 1) };
+      });
+    }
+    const history = $('battleHistory');
+    history.open = false;
+    const historyBox = $('battleHistoryList');
+    historyBox.innerHTML = '<p>아직 기록된 주요 사건이 없습니다.</p>';
+    $('screen').innerHTML = `<section class="panel battle-panel" aria-label="전투">
+      <div class="row battle-head"><div><div class="battle-kicker">Battle board</div><h2>${esc(title)}</h2></div><span class="sub" id="battleTime"></span></div>
+      <div class="arena" id="battleStage" aria-hidden="true"></div>
+      <div class="battle-signal" id="battleSignal"><span class="signal-label">호스트 관찰</span><span class="signal-detail">호스트의 상태와 스킬 변화를 여기서 확인하세요.</span></div>
+      <div class="row battle-controls" id="battleControls"><button id="sp">2배속</button><button id="skipB">결과 보기</button></div>
+      <details class="battle-stats"><summary>전투 상세 수치 보기</summary><section class="health-cards" aria-label="전투 상세 수치"><div class="cols" id="healthCards"></div><div class="sub">▲ 유리 · ▼ 불리 · 파란 막대: 보호막 · 아래 가는 막대: SP</div></section></details>
+      <section class="battle-recap" id="battleRecap" aria-label="전투 요약" hidden></section>
+    </section>`;
+    const front = (team, st) => {
+      const alive = team.filter((_, k) => st[k][0] > 0);
+      const row = Math.min(...alive.map(x => x.row));
+      return alive.filter(x => x.row === row);
+    };
+    const bump = (f, prev) => {
+      if (!prev) return;
+      for (const g of teams) g.slots.forEach(({ k }) => {
+        const [hp, shield] = f.s[g.key][k], [oldHP, oldShield] = prev.s[g.key][k];
+        const hit = hp < oldHP, heal = hp > oldHP, guard = shield !== oldShield;
+        if (hit || heal || guard) effects.set(g.key + k, { type: hit ? 'hit' : heal ? 'heal' : 'guard', at: f.t, amount:hit?oldHP-hp:heal?hp-oldHP:Math.abs(shield-oldShield) });
+      });
+    };
+    function draw() {
+      const at = Math.min(i, bt.frames.length - 1);
+      const f = bt.frames[at], end = at === bt.frames.length - 1;
+      let changed = last < 0;
+      for (let j = last + 1; j <= at; j++) {
+        const frame = bt.frames[j];
+        for (const e of frame.e) {
+          recent.push([frame.t, e]); eventCount++; changed = true;
+          for (const g of teams) for (const {x,k} of g.slots) {
+            if (e.startsWith(x.name + ' ') && (e.includes('시전') || (x.low && e.includes(x.low.name)) || (x.high && e.includes(x.high.name)))) casts.set(g.key+k,frame.t);
+          }
+          if (recent.length > 40) recent.shift();
+        }
+        // 건너뛸 때는 종료 직전의 타격 이펙트를 재생하지 않는다.
+        if (!end || at - last <= 2) bump(frame, bt.frames[j - 1]);
+        // 실제 엔진 판정에서 넘어온 피해·버프·SP 사건을 기존 차이값 표시보다 우선한다.
+        if (!end || at - last <= 2) for (const fx of frame.fx || []) {
+          if (!Number.isInteger(fx.index) || !['a','b'].includes(fx.side)) continue;
+          const action=fx.type==='damage'?(fx.boosted?'boost':'hit'):fx.type==='sp'?'spgain':fx.type==='buff'?'buff':null;
+          if (action) effects.set(fx.side+fx.index,{type:action,at:frame.t,amount:fx.amount||0});
+          if (fx.type==='damage' && fx.boosted && fx.source===host?.name)
+            hostMoment=host.name+' · 강화 피해 '+Math.round(fx.amount||0);
+          if (fx.type==='sp' && fx.source===host?.name)
+            hostMoment=host.name+' · SP +'+Math.round(fx.amount||0);
+        }
+        const assist=frame.m?.find(m=>m.type==='mitigate'||m.type==='sp'||m.type==='shield');
+        if (assist) {
+          hostMoment=assist.source+' → '+assist.target+' · '+(assist.type==='sp'?'SP 회복':assist.type==='mitigate'?'피해 경감':'보호막')+' +'+Math.round(assist.value);
+          assistUntil=frame.t+3;
+          recent.push([frame.t,hostMoment]); eventCount++; changed=true;
+          if(recent.length>40) recent.shift();
+        } else if (host && j > 0 && frame.t>=assistUntil) {
+          const [hp, shield] = frame.s.a[hostIndex];
+          const [prevHp, prevShield] = bt.frames[j - 1].s.a[hostIndex];
+          const cast = [host.low, host.high].filter(Boolean).find(skill =>
+            frame.e.some(e => e.startsWith(host.name + ' ' + skill.name + ' → ')));
+          if (shield > prevShield) hostMoment = host.name + ' · 보호막 +' + Math.round(shield - prevShield);
+          else if (hp > prevHp) hostMoment = host.name + ' · 체력 +' + Math.round(hp - prevHp);
+          else if (cast) hostMoment = host.name + ' · ' + cast.name;
+          else if (hp === 0 && prevHp > 0) hostMoment = host.name + ' · 전투 불능';
+        }
+      }
+      last = at;
+      const signal = $('battleSignal').querySelector('.signal-detail');
+      if (hostMoment && signal.textContent !== hostMoment) signal.textContent = hostMoment;
+      $('battleTime').textContent = f.t.toFixed(1) + '초';
+      const active = (g, k) => {
+        const v = effects.get(g.key + k);
+        return v && f.t - v.at < .55 ? v : null;
+      };
+      $('battleStage').innerHTML = teams.map(g =>
+        `<span class="arena-label ${g.css}">${g.label}</span>` + g.slots.map(({ x, k, left, top, name }) => {
+          const [hp,shield,sp] = f.s[g.key][k], fx = end ? null : active(g, k);
+          const casting = !end && f.t - (casts.get(g.key+k) ?? -100) < .55;
+          return BattleVisuals.renderActor(x,{hp,shield,sp},{side:g.key==='a'?'ally':'enemy',left,top,phase:f.t,action:fx?.type||(casting?'cast':'idle'),actionAge:fx?(f.t-fx.at):(casting?f.t-casts.get(g.key+k):0),amount:fx?.amount||0});
+        }).join('')
+      ).join('');
+      $('healthCards').innerHTML = teams.map((g, index) => {
+        const foe = teams[1 - index], ft = front(foe.team, f.s[foe.key]);
+        return `<div class="health-side"><div class="sub">${g.label}</div>` + g.slots.map(({ x, k, name }) => {
+          const [hp, sh, sp] = f.s[g.key][k], fx = end ? null : active(g, k);
+          const adv = ft.some(y => beats(x.element, y.element)) ? ' <span class="ok" title="앞줄 상대에게 유리">▲</span>' : ft.some(y => beats(y.element, x.element)) ? ' <span class="no" title="앞줄 상대에게 불리">▼</span>' : '';
+          return `<div class="fighter ${hp <= 0 ? 'dead' : ''} ${x.host ? 'host' : ''} ${fx ? 'effect-' + fx.type : ''}">
+            <div class="fighter-line"><span class="fighter-marker">${name}</span>${elTag(x.element)}${adv} <b>${esc(x.name)}</b> <span class="fighter-role">${esc(x.host ? '호스트' : x.label || roleName(x.role))}</span>
+            <span class="sub hp-count">${Math.ceil(hp)} / ${x.maxHp}</span></div>
+            <div class="bar"><i style="width:${hp / x.maxHp * 100}%"></i>${sh > 0 ? `<b style="width:${Math.min(100, sh / x.maxHp * 100)}%"></b>` : ''}</div>
+            <div class="sp"><i style="width:${sp}%"></i></div></div>`;
+        }).join('') + '</div>';
+      }).join('');
+      const outcome = bt.win ? '승리' : bt.result === 'timeout' ? '시간 초과 (패배)' : '패배';
+      if (changed || end) {
+        const stick = historyBox.scrollHeight - historyBox.clientHeight - historyBox.scrollTop <= 12;
+        historyBox.innerHTML = recent.length
+          ? `<ol>${recent.map(([t, e]) => `<li><time>${t.toFixed(1)}초</time> · ${esc(e)}</li>`).join('')}</ol>${eventCount > recent.length ? '<p>최근 주요 사건 40개만 표시합니다.</p>' : ''}`
+          : '<p>기록된 주요 스킬·상태 이벤트가 없습니다.</p>';
+        if (end) historyBox.insertAdjacentHTML('beforeend', `<p><b>${esc(title)} 결과: ${outcome}</b></p>`);
+        if (history.open && stick) historyBox.scrollTop = historyBox.scrollHeight;
+      }
+      if (!end) return;
+      clearInterval(playing); playing = null;
+      $('battleControls').hidden = true;
+      const recap = $('battleRecap');
+      recap.hidden = false;
+      const hostHP = host ? Math.ceil(f.s.a[hostIndex][0]) : 0;
+      const survivors = f.s.a.filter(unit => unit[0] > 0).length;
+      recap.innerHTML = `<div class="row" style="justify-content:space-between"><b class="recap-title">전투 요약</b>
+        <span class="tag ${bt.win ? 'ok' : 'no'}">${outcome}</span></div>
+        <div class="recap-grid"><div><span class="sub">호스트 남은 체력</span><strong>${host ? hostHP + ' / ' + host.maxHp : '–'}</strong></div>
+        <div><span class="sub">아군 생존</span><strong>${survivors} / ${bt.A.length}명</strong></div></div>
+        ${!bt.win && title === '일반 전투' ? '<div class="sub no">일반 전투에서 져서 판이 끝납니다.</div>' : ''}
+        ${bt.trial ? `<p class="sub" id="trialEvidence">${bt.trial.key==='a' ? '셰럼 → 에르핀: 받는 피해 '+bt.trial.mitigated+' 경감' : '뮤트 → 에르핀: 지속 SP 회복 +'+Math.round(bt.trial.sp)} · 마력탄 폭주 ${bt.trial.casts}회</p>` : ''}
+        <div class="row recap-actions"><button id="replayBattle">같은 전투 다시 보기</button><button class="primary" id="next">${options.nextLabel || '계속'}</button></div>`;
+      $('replayBattle').onclick = () => playBattle(bt, title, done, options);
+      $('next').onclick = options.next || done;
+    }
+    $('sp').onclick = () => { speed = speed === 1 ? 2 : 1; $('sp').textContent = speed === 1 ? '2배속' : '1배속'; };
+    $('skipB').onclick = () => { i = bt.frames.length - 1; draw(); };
+    playing = setInterval(() => { i += speed; draw(); }, 50);
+    hud(); draw();
+  }
+
+  // ─── 규칙 요약 / 시뮬레이션 ───
+  $('rules').innerHTML = `<ul class="sub">
+    <li>성격 상성: 광기 → 순수 → 냉정 → 광기 (화살표 쪽을 이김), 활발 ↔ 우울은 서로에게 강함. 유리 ×${C.T5.advantage}, 불리 ×${C.T5.disadvantage}</li>
+    <li>공명 사도(비비(신성), 우로스)는 영입할 때 성격을 하나 골라 그 성격으로 시너지와 상성에 들어간다</li>
+    <li>시너지: 같은 성격 ${C.T5.synergy.map(s => `${s.count}명 +${Math.round(s.bonus * 100)}%`).join(', ')}. 성격 묶음별 보너스를 더해 <b>파티 전원</b>이 받음 (예: 4+2 = 75%)</li>
+    <li>피해: <a href="https://tr.triple-lab.com/dealdesc" target="_blank" rel="noopener noreferrer">트릭컬 노트</a>의 물리·마법 방어력별 공컷, 성격 상성, 피해량 증감과 최종 피해 감소를 분리 적용. 실제 치명타 수치가 없는 사도는 임의 치명 확률을 생성하지 않으며 콘텐츠별 비공개 보정은 적용하지 않음.</li>
+    <li>배치: 탱커 전열, 딜러 중열, 서포터 후열. 적은 앞줄부터 공격</li>
+    <li>스킬은 자동 발동. 몬스터는 전열 강타·후열 견제·회복처럼 각자 다른 패턴을 사용</li>
+    <li>갈림길: ⚔ 전투(이기면 스펠 ${C.T3.spellPick}장 중 1장 + 코인 ${C.T3.battleCoins}) / 🛒 상점(코인으로 아티팩트 구매 · 장착, 사도마다 ${C.T3.artifactSlots}개). 1구간은 전투 칸만, 2구간부터 구간마다 상점 1번 이상</li>
+    <li>어느 전투든 지면 판이 끝남. 보스를 이기면 영입 + 코인 ${C.T3.bossCoins}</li>
+    <li>아티팩트 · 스펠은 본편 침략 카드 (이름 · 등급 · 기본 코인 · Lv.1 수치). '각색'은 데모에 없는 치명타 · 물리/마법 구분을 뺀 카드</li>
+    <li>전투는 ${C.T4.battleTimeLimit}초가 지나면 패배</li>
+    <li>무한 구간: 구간마다 저주 1단계, 적 체력·공격 ×${1 + C.T6.curse}씩 곱으로 커짐 (언젠가는 끝남)</li>
+    <li>보상은 업적뿐. 무한 구간 기록은 순위용 (보상 없음)</li></ul>`;
+  $('simRun').onclick = () => {
+    const n = Math.max(50, Math.min(5000, +$('simN').value || 500));
+    $('simOut').textContent = '계산 중…';
+    setTimeout(() => { $('simOut').textContent = Object.keys(Sim.POLICIES).map(k => Sim.format(Sim.runMany(k, n))).join('\n\n'); }, 30);
+  };
+
+  startScreen();
+})();
+</script>
+</body>
+</html>

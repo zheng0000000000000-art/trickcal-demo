@@ -171,7 +171,7 @@
     if (run.stage === 1 && !run.endless && T1.firstStageBattleOnly) { run.nodeChoices = ['battle']; return run.nodeChoices; }
     const nodes = [];
     for (let i = 0; i < T1.nodeChoices; i++) nodes.push(r() < T1.battleNodeRate ? 'battle' : 'shop');
-    if (nodes.every(n => n === nodes[0])) nodes[r.int(nodes.length)] = nodes[0] === 'battle' ? 'shop' : 'battle';
+    if (nodes.length > 1 && nodes.every(n => n === nodes[0])) nodes[r.int(nodes.length)] = nodes[0] === 'battle' ? 'shop' : 'battle';
     run.nodeChoices = nodes; return nodes;
   }
 
@@ -226,7 +226,7 @@
       art: null, low: u.low || null,
       high: u.high && grade >= CONFIG.T4.highSkillGrade ? u.high : null,
       passive: u.passive || null, hcd: u.high ? u.high.cd : 0,
-      status: [], boss: !!mods.boss, host: !!mods.host,
+      status: [], metrics: {damage:0, healing:0, taken:0}, boss: !!mods.boss, host: !!mods.host,
     };
   }
 
@@ -289,7 +289,7 @@
     return { id:'monster-'+id, name:m.name, label:m.label, element:m.element, role:m.role, row:m.row, grade,
       maxHp:hp, hp, atk:m.atk*atkScale, def:m.def, spd:m.spd, cd:m.spd*.5, sp:0, shield:0,
       low:m.low, high:grade>=CONFIG.T4.highSkillGrade ? m.high : null, hcd:m.high ? m.high.cd*.5 : 0, spRegenPerSec: CONFIG.T4.spRegenPerSec,
-      status:[], boss, monster:true, host:false };
+      status:[], metrics: {damage:0, healing:0, taken:0}, boss, monster:true, host:false };
   }
   function buildEnemyTeam(run, kind) {
     // 체험전은 적 편성·수치 모두 고정. 기존 모험도 구간·칸별로 편성 전체를 지정한다.
@@ -419,6 +419,8 @@
       const taken = dmg - absorbed;
       const previousHp = target.hp;
       target.hp = Math.max(0, target.hp - taken);
+      f.metrics.damage += absorbed + previousHp - target.hp;
+      target.metrics.taken += previousHp - target.hp;
       if (wantFrames && (previousHp > target.hp || absorbed > 0)) {
         const ally = A.indexOf(target), enemy = B.indexOf(target);
         const boosted = (f.synergyDamage || 0) > 0 || sumStatus(f,'atkUp') > 0 || sumStatus(f,'damageUp') > 0 || elemMult(f,target,0) > 1;
@@ -430,7 +432,7 @@
         lowCheck(target);
       }
       const thorn = sumStatus(target, 'thorn');
-      if (thorn > 0 && taken > 0 && f.hp > 0) { const back2 = Math.max(1, Math.round(taken * thorn)); f.hp = Math.max(0, f.hp - back2); }
+      if (thorn > 0 && taken > 0 && f.hp > 0) { const back2 = Math.max(1, Math.round(taken * thorn)); const before=f.hp; f.hp = Math.max(0, f.hp - back2); f.metrics.taken += before-f.hp; target.metrics.damage += before-f.hp; }
       return dmg;
     };
 
@@ -465,7 +467,7 @@
         if (e.cond === 'shocked') targets = targets.filter(tg => has(tg, 'shock'));
         for (const tg of targets) {
           if (e.type === 'dmg') { const same = e.perSame ? allies.filter(x => x !== f && x.hp > 0 && x.element === f.element).length : 0; const d = hit(f, tg, (e.mult + (e.perSame || 0) * same) * k, isPlayer, true); events.push(`${f.name} ${label} → ${tg.name} ${d}`); }
-          else if (e.type === 'heal') { const h = Math.round(tg.maxHp * e.pct * k * (1 + (isPlayer ? healPct : 0)) * bossK * (1 - healCut(tg))); tg.hp = Math.min(tg.maxHp, tg.hp + h); events.push(`${f.name} → ${tg.name} 회복 ${h}`); }
+          else if (e.type === 'heal') { const h = Math.round(tg.maxHp * e.pct * k * (1 + (isPlayer ? healPct : 0)) * bossK * (1 - healCut(tg))); const before = tg.hp; tg.hp = Math.min(tg.maxHp, tg.hp + h); f.metrics.healing += tg.hp - before; events.push(`${f.name} → ${tg.name} 회복 ${tg.hp - before}`); }
           else if (e.type === 'shield') { const shield = Math.round(f.maxHp * e.pct * k * bossK * (1 + ((tg.art && tg.art.shieldRecv) || 0))); tg.shield += shield; note('shield', f, tg, shield, label); events.push(`${f.name} ${label}`); }
           else if (e.type === 'spRegen') {
             combatReference.statusRules.apply(tg,{kind:'spRegen',pct:e.pct,dur:e.dur,t:e.dur,source:f,acc:0,value:0});
@@ -537,7 +539,7 @@
         if(c.shotCount%5===0)events.push(`${f.name} ${c.label} ${c.shotCount}발 · 처치 ${c.killCount} · SP ${Math.round(f.sp)}`);
       } else {
         f.channel=null;
-        if(c.endHeal){const amount=Math.round(f.maxHp*c.endHeal);f.hp=Math.min(f.maxHp,f.hp+amount);}
+        if(c.endHeal){const amount=Math.round(f.maxHp*c.endHeal);const before=f.hp;f.hp=Math.min(f.maxHp,f.hp+amount);f.metrics.healing+=f.hp-before;}
         events.push(`${f.name} ${c.label} 종료 · ${c.shotCount}발 · 처치 ${c.killCount}`);
       }
     }
@@ -553,7 +555,7 @@
         for (const x of f.status) if (x.kind === 'bleed' && f.hp > 0 && (x.acc += dt) >= 1) {
           x.acc -= 1;
           const d = resolveDamage(x.atk,x.source,f,x.mult,x.src,false);
-          const ab = Math.min(f.shield, d); f.shield -= ab; f.hp = Math.max(0, f.hp - (d - ab));
+          const ab = Math.min(f.shield, d); const before=f.hp; f.shield -= ab; f.hp = Math.max(0, f.hp - (d - ab)); f.metrics.taken += before-f.hp; if (x.source && x.source.metrics) x.source.metrics.damage += ab + before-f.hp;
         }
         for (const x of f.status) {
           if (x.kind === 'spRegen' && f.hp > 0) {
@@ -561,7 +563,7 @@
             x.acc=(x.acc||0)+dt;x.granted=(x.granted||0)+(f.sp-before);
             if(x.acc>=0.999){if(x.granted>0)note('sp',x.source,f,x.granted,'지속 회복');x.acc=0;x.granted=0;}
           }
-          if (x.kind === 'regen' && f.hp > 0 && (x.acc += dt) >= 1) { x.acc -= 1; f.hp = Math.min(f.maxHp, f.hp + Math.round(f.maxHp * x.pct * (1 - healCut(f)))); }
+          if (x.kind === 'regen' && f.hp > 0 && (x.acc += dt) >= 1) { x.acc -= 1; const before=f.hp; f.hp = Math.min(f.maxHp, f.hp + Math.round(f.maxHp * x.pct * (1 - healCut(f)))); f.metrics.healing += f.hp-before; }
           if (x.kind === 'tshield' && x.t - dt <= 0) f.shield = Math.max(0, f.shield - x.amt); // 7초 보호막 만료 (남은 만큼)
         }
         f.status = f.status.filter(x => (x.t -= dt) > 0);
@@ -588,19 +590,18 @@
   }
 
   function chooseNode(run, idx) { // R6 (11-27 개정: 전투 · 상점)
-    const node = run.nodeChoices[idx];
+    const node = 'battle';
     log(run, 'node', { node });
     run.lastGain = null;
-    if (node === 'shop') {
+    if (false && node === 'shop') {
       run.shopSeen = true; run.phase = 'shop'; rollShop(run);
       return { node };
     }
     const battle = simulateBattle(run, 'normal', run.opts.frames);
     log(run, 'battle', { kind: 'normal', result: battle.result, time: battle.time });
     if (!battle.win) { endRun(run); return { node, battle }; } // 어느 전투든 지면 판 종료 (11-27)
-    run.coins += CONFIG.T3.battleCoins;
-    run.lastGain = { coins: CONFIG.T3.battleCoins };
-    run.phase = 'item'; rollItems(run); // 스펠 3장 중 1장
+    // 체험 전투에서는 카드 보상 없이 다음 칸으로 진행한다.
+    advanceStep(run);
     return { node, battle };
   }
 

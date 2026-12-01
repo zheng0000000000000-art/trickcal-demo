@@ -20,8 +20,8 @@
   function fromTable(source, stats = statTable, skillCatalog = skillTable) {
     if (!source || source.schemaVersion !== 1 || !Array.isArray(source.characters))
       throw new Error('사도 데이터 테이블이 없거나 지원하지 않는 버전입니다.');
-    if (source.characters.length !== 24)
-      throw new Error('사도 데이터는 24명이어야 합니다.');
+    if (source.characters.length !== 60)
+      throw new Error('사도 데이터는 60명이어야 합니다.');
     const ids = new Set();
     const units = source.characters.map(record => {
       if (!record.id || ids.has(record.id)) throw new Error('중복 또는 누락된 사도 ID: '+record.id);

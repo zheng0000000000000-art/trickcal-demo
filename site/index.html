@@ -230,6 +230,92 @@
   .main-mode {border-left:4px solid var(--accent);}
   @media (prefers-reduced-motion:reduce){.actor-body,.actor-pop{animation:none!important}}
 
+  /* 에르핀(왕도) 판타지 왕실 팔레트 — 콘텐츠와 전투 로직은 변경하지 않음 */
+  @font-face {
+    font-family: "Cafe24 Ssurround";
+    src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105_2@1.0/Cafe24Ssurround.woff") format("woff");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  :root, :root[data-theme="dark"], :root[data-theme="light"] {
+    color-scheme: light;
+    --font-display: "Cafe24 Ssurround", "Jua", var(--font-body);
+    --bg: #fff7ee;
+    --panel: #ffffff;
+    --ink: #4d3435;
+    --sub: #725d60;
+    --line: #e9c66b;
+    --accent: #b83a60;
+    --action-ink: #ffffff;
+    --good: #26754b;
+    --bad: #af2d46;
+    --warn: #ad631d;
+    --board-border: #c49b4b;
+    --board-paper: #fffaf2;
+    --board-ink: #503b38;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: light;
+      --bg: #fff7ee; --panel: #ffffff; --ink: #4d3435; --sub: #725d60;
+      --line: #e9c66b; --accent: #b83a60; --action-ink: #ffffff;
+    }
+  }
+  body {
+    font-size: 16px;
+    background:
+      radial-gradient(circle at 11% 0%, #ffe4ed 0, transparent 26rem),
+      radial-gradient(circle at 96% 11%, #fff0c9 0, transparent 30rem),
+      var(--bg);
+  }
+  main { max-width: 840px; padding-top: 22px; padding-bottom: 48px; }
+  h1 { color: #80324d; font-size: clamp(27px, 5vw, 36px); line-height: 1.35; letter-spacing: -.015em; }
+  h1::before { content: "♛"; margin-right: 10px; color: #bc8a39; font-size: .76em; vertical-align: 6%; }
+  h2 { color: #693d49; font-size: 19px; }
+  .sub, .syn, .legend { color: var(--sub); }
+  .panel, .card, .fighter, .battle-recap, .battle-stats {
+    background: var(--panel);
+    border-color: #e8c982;
+    box-shadow: 0 3px 0 #d9ac5940, 0 10px 26px #9b6a6e0b;
+  }
+  .panel { border-radius: 21px; padding: 18px; margin-block: 16px; }
+  .card { border-radius: 17px; padding: 15px; transition: border-color .15s, box-shadow .15s, transform .15s; }
+  .card:hover:not(:disabled) { border-color: #b83a60; box-shadow: 0 5px 0 #b83a6024, 0 10px 24px #b83a6010; transform: translateY(-1px); }
+  .card.selected { border-color: #b83a60; box-shadow: inset 0 0 0 1px #b83a60, 0 4px 0 #b83a6024; background: #fff4f6; }
+  button { border-color: #d9b772; border-radius: 14px; background: #fffdfa; color: var(--ink); }
+  button.primary { background: #b83a60; border-color: #a72e54; color: #fff; box-shadow: 0 3px 0 #862542; }
+  button.primary:hover:not(:disabled) { background: #9f2e52; }
+  button:focus-visible, summary:focus-visible { outline-color: #b83a60; }
+  button.mini, .tag, .chip, .mode-badge { border-radius: 999px; }
+  .chip { background: #fffaf4; border-color: #e4ca91; }
+  .chip.host, .trial-ally, .health-cards .fighter.host { border-color: #b83a60; }
+  .stars { color: #a87522; }
+  .progress span.done, .meter-bar i { background: #b83a60; }
+  .mode-badge.main { background: #f8e0e8; color: #8d2c50; }
+  .mode-badge.experiment { background: #fff1d5; color: #7d5421; }
+  .experiment-mode { border-color: #d9b772; }
+  .main-mode { border-left-color: #b83a60; }
+  .trial-intro { background: #fff7e9; border-color: #e4c47b; color: var(--ink); }
+  .trial-intro .sub { color: var(--sub); }
+  .battle-signal { background: #fffaf2; border-color: #d9b772; color: var(--ink); }
+  .signal-label { background: #f5e5c7; }
+  .fighter-marker { background: #b83a60; color: white; }
+  table { font-size: 14px; }
+  th { color: #733a4d; background: #fff8ec; }
+  td, th { border-bottom-color: #efdba9; padding: 9px 7px; }
+  .code { color: #8d2c50; }
+  .bar { background: #f3e9e4; }
+  .sp { background: #f3e9e4; }
+  .bar > i { background: #4eae77; }
+  .arena { border-color: #b99b58; box-shadow: 0 4px 0 #ba95525b; }
+  .battle-recap, .battle-stats { border-radius: 16px; }
+  @media (max-width: 520px) {
+    main { padding-top: 14px; }
+    .panel { padding: 14px; border-radius: 17px; }
+    .card { padding: 12px; }
+  }
+
 </style>
 </head>
 <body>

@@ -671,17 +671,23 @@
     } else log(run, 'recruit-skip', { id: b.id });
     if (b.tier === 3) run.achievements.add('star3');
     if (b.eldain || (unitById[b.id] && unitById[b.id].eldain)) run.achievements.add('eldain');
-    // 시너지 파티 수집: 목록 파티원이 모일 때마다 (호스트 포함 2 · 4명)
-    for (const pr of r0Progress(run)) { if (pr.count >= 2) run.achievements.add(`pt-${pr.id}-2`); if (pr.count >= 4) run.achievements.add(`pt-${pr.id}-4`); }
-    const counts = {}; run.party.forEach(m => { const e = memberEl(m); if (e !== '공명') counts[e] = (counts[e] || 0) + 1; });
-    if (Object.values(counts).some(c => c >= 4)) run.achievements.add('mono4'); // (11-27 업적 목록에서 뺌, 기록만)
+    // 특정 사도를 지정하지 않고 성격 구성 자체를 실험하도록 유도한다.
+    const counts = {};
+    run.party.forEach(m => { const e = memberEl(m); if (e !== '공명') counts[e] = (counts[e] || 0) + 1; });
+    const sizes = Object.values(counts).sort((a,b) => b-a);
+    if (sizes.some(n => n >= 2)) run.achievements.add('mono-2');
+    if (sizes.some(n => n >= 4)) run.achievements.add('mono-4');
+    if (sizes.some(n => n >= 6)) run.achievements.add('mono-6');
+    if (sizes.length >= 3) run.achievements.add('rainbow-3');
+    if (sizes.length >= 4) run.achievements.add('rainbow-4');
+    if (sizes.length === 2 && sizes[0] === 4 && sizes[1] === 2) run.achievements.add('mix-4-2');
+    if (sizes.length === 2 && sizes[0] === 3 && sizes[1] === 3) run.achievements.add('mix-3-3');
     finishStage(run);
   }
 
   function finishStage(run) {
     if (!run.endless && run.stage >= CONFIG.T1.baseStages) {
       run.cleared = true; run.achievements.add('clear');
-      for (const pr of r0Progress(run)) if (pr.count >= pr.total) run.achievements.add('party-' + pr.id);
       run.phase = 'clear'; // 계속 가기(무한 구간) 또는 끝내기
       return;
     }

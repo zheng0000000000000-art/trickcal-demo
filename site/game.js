@@ -294,8 +294,8 @@
   function buildEnemyTeam(run, kind) {
     // 체험전은 적 편성·수치 모두 고정. 기존 모험도 구간·칸별로 편성 전체를 지정한다.
     if (kind==='trial') return [
-      makeMonster('bramble',2.2,0.8,true,4),
-      makeMonster('seed',1.1,0.7), makeMonster('spore',1.1,0.7),
+      makeMonster('bramble',6.5,0.35,true,4),
+      makeMonster('seed',1.5,0.35), makeMonster('spore',1.5,0.35),
     ];
     const e=encounter(run), t=CONFIG.T6;
     const sm=stageMult(run)*(run.stage===1 && !run.endless ? t.firstStageMult : 1); // 1구간은 무조건 이기는 정도
@@ -314,6 +314,19 @@
     run.party=TRIAL_PARTIES[key].map((id,uid)=>({uid,id,grade:CONFIG.T4.fixedApostleGrade,host:uid===0}));
     const bt=simulateBattle(run,'trial',true);
     bt.trial.key=key;
+    return bt;
+  }
+
+  function playCustomTrial(ids) {
+    if (!Array.isArray(ids) || ids.length < 1 || ids.length > CONFIG.T1.partyMax)
+      throw new RangeError('Choose 1 to 6 apostles');
+    const unique = new Set(ids);
+    if (unique.size !== ids.length || ids.some(id => !unitById[id]))
+      throw new RangeError('Unknown or duplicated apostle');
+    const run = newRun(3, {hostId:ids[0],frames:true,trial:true});
+    run.party = ids.map((id,uid)=>({uid,id,grade:CONFIG.T4.fixedApostleGrade,host:uid===0}));
+    const bt = simulateBattle(run,'trial',true);
+    bt.trial = null;
     return bt;
   }
 
@@ -718,7 +731,7 @@
 
   return {
     CONFIG, ITEMS, ARTIFACTS, SPELLS, UNITS, NORMAL_UNITS, ELDAIN_UNITS, HOST_POOL, unitById, TAG_NAMES, tagCounts, tagAmp, eldainRate, bossMult, bossGrade,
-    combatReference, start, playTrial, TRIAL_PARTIES, enemyBoss, chooseBoss, chooseNode, chooseItem, skipItem, buyArtifact, rerollShop, equipArtifact, unequipArtifact, leaveShop, fightBoss, recruit, goEndless, endRun,
+    combatReference, start, playTrial, playCustomTrial, TRIAL_PARTIES, enemyBoss, chooseBoss, chooseNode, chooseItem, skipItem, buyArtifact, rerollShop, equipArtifact, unequipArtifact, leaveShop, fightBoss, recruit, goEndless, endRun,
     partyCounts, synergyBonus, curseLevel, memberEl, isResonance, suggestEl, r0Parties, r0PartyOf, r0Progress, r0Needed, teamSynergy, elemMult, reachedStage, playCode, buildPlayerTeam, stageMult,
   };
 });

@@ -306,19 +306,8 @@
 
   // 기록은 판 종류별로 따로: 에르핀 판(기본) / 무작위 호스트 판
   const modeKey = r => (r && r.randomHost) ? '-random' : '';
-  // 도감 (판을 넘어 누적, 회차 호스트 판만): 영입해 본 목록 사도
-  const listMembers = () => [...new Set(C.R0.parties.flatMap(p => p.core.concat(p.oneOf)))];
-  function loadDex() { try { return new Set(JSON.parse(localStorage.getItem('rl-dex') || '[]')); } catch (e) { return new Set(); } }
   function saveAch(set, r) {
-    try {
-      const k = 'rl-ach' + modeKey(r); const all = new Set([...JSON.parse(localStorage.getItem(k) || '[]'), ...set]);
-      if (r && !r.randomHost) {
-        const dex = loadDex(); const L = new Set(listMembers());
-        r.log.forEach(e => { if ((e.type === 'recruit' && L.has(e.id)) || (e.type === 'swap' && L.has(e.in))) dex.add(e.type === 'swap' ? e.in : e.id); });
-        localStorage.setItem('rl-dex', JSON.stringify([...dex]));
-        if (listMembers().every(id => dex.has(id))) all.add('dex-apostles');
-        if (C.R0.parties.every(p => all.has('party-' + p.id))) all.add('dex-parties');
-      }
+    try { const k = 'rl-ach' + modeKey(r); const all = new Set([...JSON.parse(localStorage.getItem(k) || '[]'), ...set]);
       localStorage.setItem(k, JSON.stringify([...all]));
     } catch (e) {}
   }
@@ -345,8 +334,7 @@
         const u = U[m.id];
         return `<span class="chip ${m.host ? 'host' : ''}">${elTag(Game.memberEl(m))} <b>${esc(u.name)}</b>${u.element === '공명' ? ' <span class="sub">(공명)</span>' : ''} <span class="sub">${roleName(u.role)} · ${m.grade}학년${m.host ? ' · 호스트' : ''}</span></span>`;
       }).join('')}</div>
-      <div class="syn" style="margin-top:6px">시너지: ${syn || '없음 (같은 성격 2명부터)'}${C.HOST.rule === 'bond' && run.party.some(m => !m.host && U[m.id].element === U[run.hostId].element) ? ' <span class="tag">호스트 규칙 +1 포함</span>' : ''}</div>
-      ${Game.r0Progress(run).map(p => `<div class="syn">시너지 파티 목록: <b>${esc(p.name)}</b> ${p.count} / ${p.total}${p.count >= p.total ? ' <span class="ok">완성!</span>' : ''} <span class="sub">${esc(p.idea)}</span></div>`).join('')}`;
+      <div class="syn" style="margin-top:6px">시너지: ${syn || '없음 (같은 성격 2명부터)'}${C.HOST.rule === 'bond' && run.party.some(m => !m.host && U[m.id].element === U[run.hostId].element) ? ' <span class="tag">호스트 규칙 +1 포함</span>' : ''}</div>`;
   }
 
   function show(html) { $('screen').innerHTML = html; hud(); }
@@ -357,15 +345,13 @@
     $('battleHistoryList').innerHTML = '<p>전투를 시작하면 주요 사건과 결과가 여기에 표시됩니다.</p>';
     run = null; const host = U[C.HOST.unitId]; const ach = loadAch(false); const achR = loadAch(true);
     const unlocked = ach.has('clear');
-    const GROUPS = { collect: '시너지 파티 수집 (핵심)', dex: '도감 (판을 넘어 누적)', challenge: '도전' };
-    const dexN = loadDex().size, dexT = listMembers().length;
-    const achTable = (set, random) => Object.keys(GROUPS).filter(g => !random || g === 'challenge').map(g => `<h3 style="margin:10px 0 4px">${GROUPS[g]}</h3><table>${C.T7.filter(a => a.group === g).map(a => `<tr><td>${set.has(a.id) ? '<span class="ok">달성</span>' : '<span class="sub">-</span>'}</td><td><b>${esc(a.name)}</b></td><td class="sub">${esc(a.desc)}${a.id === 'dex-apostles' ? ` (${dexN} / ${dexT})` : ''}</td><td><span class="tag">보상 ${esc(a.reward)}</span></td></tr>`).join('')}</table>`).join('');
+    const GROUPS = { collect: '파티 편성 도전', challenge: '모험 도전' };
+    const achTable = (set, random) => Object.keys(GROUPS).filter(g => !random || g === 'challenge').map(g => `<h3 style="margin:10px 0 4px">${GROUPS[g]}</h3><table>${C.T7.filter(a => a.group === g).map(a => `<tr><td>${set.has(a.id) ? '<span class="ok">달성</span>' : '<span class="sub">-</span>'}</td><td><b>${esc(a.name)}</b></td><td class="sub">${esc(a.desc)}</td><td><span class="tag">보상 ${esc(a.reward)}</span></td></tr>`).join('')}</table>`).join('');
     show(`<div class="mode-title"><span class="mode-badge main">본편</span><div><strong>이벤트 플레이</strong><p class="sub">사도를 영입하고 파티를 구성하며 모험을 진행합니다.</p></div></div>
     <div class="panel main-mode">
       <h2>본편 · 모험 모드</h2>
       <p>호스트: ${elTag(host.element)} <b>${esc(host.name)}</b> <span class="sub">${roleName(host.role)} · ${rowName(host)} · 혼자 출발하는 주인공이라 체력·공격이 높음${host.promoteTo ? ` · 완주하면 ${esc(U[host.promoteTo].name)}(으)로 승급` : ''}</span></p>
       ${C.HOST.ruleText ? `<p><span class="tag">호스트 규칙</span> ${esc(C.HOST.ruleText)}</p>` : ''}
-      ${C.R0.parties.map(p => `<p><span class="tag">시너지 파티 목록</span> <b>${esc(p.name)}</b>: ${esc(p.idea)}<br><span class="sub">${[host.name].concat(p.core.map(id => U[id].name)).join(' · ')} + ${p.oneOf.map(id => U[id].name).join('/')} 중 1명 · ${esc(p.why)}. 목록 사도가 보스 후보에 나오기 쉽다 (따라가지 않아도 됨)</span></p>`).join('')}
       <p class="sub">기본 ${C.T1.baseStages}구간. 구간마다 ${C.T1.stepsPerStage}번 전투하고 보스와 싸웁니다. 보스전 이후 사도를 영입합니다. 장비 10랭크·주요 스킬 7레벨 기준으로 비교합니다(스킬 계수 검증 중).</p>
       <div class="row"><button class="primary" id="go">${esc(host.name)}(으)로 출발</button>
       <button id="goRandom" ${unlocked ? '' : 'disabled'}>무작위 호스트로 출발</button></div>
@@ -449,7 +435,7 @@
       ${legend()}
       <div class="grid">${run.bossChoices.map((b, i) => {
         const u = U[b.id]; const grade = Game.bossGrade(b);
-        const match = (party.has(u.element) ? '<span class="tag">파티와 같은 성격</span>' : '') + Game.r0PartyOf(run, b.id).map(n => ` <span class="tag" style="border-color:var(--accent);color:var(--accent)">${esc(n)} 멤버</span>`).join('');
+        const match = (party.has(u.element) ? '<span class="tag">파티와 같은 성격</span>' : '');
         return `<button class="card" data-i="${i}">
           <div class="row" style="justify-content:space-between">${elTag(u.element)} ${bossBadge(b)}</div>
           <div style="margin:6px 0"><b>${esc(u.name)}</b> <span class="sub">${roleName(u.role)} · ${rowName(u)}</span></div>

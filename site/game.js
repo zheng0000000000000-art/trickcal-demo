@@ -381,11 +381,12 @@
     const healCut = f => f.status.reduce((m, x) => x.kind === 'bleed' ? Math.max(m, x.heal) : m, 0);
     const back = list => { const al = alive(list); if (!al.length) return null; const m = Math.max(...al.map(x => x.row)); return al.filter(x => x.row === m).sort((x, y) => x.hp - y.hp)[0]; };
 
-    const adjustedAtk = f => Math.max(0, f.atk*(1+sumStatus(f,'atkUp')-sumStatus(f,'atkDown')));
+    const adjustedAtk = f => Math.max(0, (f.atk + sumStatus(f,'atkFlat'))*(1+sumStatus(f,'atkUp')-sumStatus(f,'atkDown')));
     const resolveDamage = (atk,f,target,mult,isPlayer,isSkill) => {
+      const defenseCut = sumStatus(target,'defDown');
       const result = combatReference.damage({
-        atk: atk*T4.referenceAtkUnit, def: target.def*T4.referenceDefUnit,
-        physicalDef: (target.physicalDef??target.def)*T4.referenceDefUnit, magicDef: (target.magicDef??target.def)*T4.referenceDefUnit,
+        atk: atk*T4.referenceAtkUnit, def: Math.max(0,target.def*T4.referenceDefUnit-defenseCut),
+        physicalDef: Math.max(0,(target.physicalDef??target.def)*T4.referenceDefUnit-defenseCut), magicDef: Math.max(0,(target.magicDef??target.def)*T4.referenceDefUnit-defenseCut),
         attackType: f.attackType || 'physical', mult,
         element: elemMult(f,target,isPlayer?advPlus:0),
         dealt: sumStatus(f,'damageUp')+(f.synergyDamage||0)+(f.asideDamage||0)+(isSkill?f.asideSkill||0:0)+(isSkill&&isPlayer?burstPct:0)+(isPlayer&&target.boss?bossDmg:0),
@@ -411,6 +412,20 @@
       }
     };
 
+    // 시간제 보호막이 소진되거나 만료되면 발동하는 공통 효과.
+    // 다중 보호막의 개별 피격 순서는 전투 엔진 수준의 근사 판정이다.
+    const burstShield = record => {
+      if (record.fired) return;
+      record.fired = true;
+      const source=record.source, enemyTeam=A.includes(source)?B:A;
+      for (const enemy of alive(enemyTeam)) {
+        if (record.mult) hit(source,enemy,record.mult,A.includes(source),true);
+        if (record.defenseCut) combatReference.statusRules.apply(enemy,{kind:'defDown',value:record.defenseCut,t:record.debuffDur||10});
+        if (record.attackCut) combatReference.statusRules.apply(enemy,{kind:'atkDown',value:record.attackCut,t:record.debuffDur||6});
+      }
+      events.push(`${source.name} 보호막 종료 후 효과 발동`);
+    };
+
     // 피해 한 번 (평타·스킬 공통)
     const hit = (f, target, mult, isPlayer, isSkill) => {
       let dmg=resolveDamage(adjustedAtk(f),f,target,mult,isPlayer,isSkill);
@@ -428,7 +443,16 @@
         target.status=target.status.filter(x=>x.kind!=='mitigate'||x.hits>0);
       }
       const absorbed = Math.min(target.shield, dmg); target.shield -= absorbed;
-      if (absorbed) note('absorb', f, target, absorbed, '');
+      if (absorbed) {
+        note('absorb', f, target, absorbed, '');
+        let remainingAbsorb=absorbed;
+        for(const record of target.status.filter(x=>x.kind==='shieldBurst' && !x.fired)) {
+          const takenFromRecord=Math.min(record.remaining,remainingAbsorb);
+          record.remaining-=takenFromRecord;remainingAbsorb-=takenFromRecord;
+          if(record.remaining<=0) burstShield(record);
+          if(remainingAbsorb<=0)break;
+        }
+      }
       const taken = dmg - absorbed;
       const previousHp = target.hp;
       target.hp = Math.max(0, target.hp - taken);
@@ -480,6 +504,22 @@
         if (e.cond === 'shocked') targets = targets.filter(tg => has(tg, 'shock'));
         for (const tg of targets) {
           if (e.type === 'dmg') { const same = e.perSame ? allies.filter(x => x !== f && x.hp > 0 && x.element === f.element).length : 0; const d = hit(f, tg, (e.mult + (e.perSame || 0) * same) * k, isPlayer, true); events.push(`${f.name} ${label} → ${tg.name} ${d}`); }
+          else if (e.type === 'atkShare') {
+            const strongest=Math.max(...alive(allies).map(member=>member.atk));
+            combatReference.statusRules.apply(tg,{kind:'atkFlat',value:strongest*e.ratio*k,t:e.dur||10});
+            events.push(`${f.name} → ${tg.name} 공격력 공유`);
+          }
+          else if (e.type === 'defDown') {
+            combatReference.statusRules.apply(tg,{kind:'defDown',value:e.amount*k,t:e.dur||10});
+            events.push(`${f.name} → ${tg.name} 방어력 감소`);
+          }
+          else if (e.type === 'shieldBurst') {
+            const amount=Math.round(tg.maxHp*e.pct*k);
+            tg.shield+=amount;
+            tg.status.push({kind:'shieldBurst',value:0,t:e.dur||8,remaining:amount,source:f,
+              mult:e.mult||0,defenseCut:e.defenseCut||0,attackCut:e.attackCut||0,debuffDur:e.debuffDur||6,fired:false});
+            note('shield',f,tg,amount,label);
+          }
           else if (e.type === 'heal') { const h = Math.round(tg.maxHp * e.pct * k * (1 + (isPlayer ? healPct : 0)) * bossK * (1 - healCut(tg))); const before = tg.hp; tg.hp = Math.min(tg.maxHp, tg.hp + h); f.metrics.healing += tg.hp - before; events.push(`${f.name} → ${tg.name} 회복 ${tg.hp - before}`); }
           else if (e.type === 'shield') { const shield = Math.round(f.maxHp * e.pct * k * bossK * (1 + ((tg.art && tg.art.shieldRecv) || 0))); tg.shield += shield; note('shield', f, tg, shield, label); events.push(`${f.name} ${label}`); }
           else if (e.type === 'spRegen') {
@@ -578,6 +618,10 @@
           }
           if (x.kind === 'regen' && f.hp > 0 && (x.acc += dt) >= 1) { x.acc -= 1; const before=f.hp; f.hp = Math.min(f.maxHp, f.hp + Math.round(f.maxHp * x.pct * (1 - healCut(f)))); f.metrics.healing += f.hp-before; }
           if (x.kind === 'tshield' && x.t - dt <= 0) f.shield = Math.max(0, f.shield - x.amt); // 7초 보호막 만료 (남은 만큼)
+          if (x.kind === 'shieldBurst' && x.t - dt <= 0 && !x.fired) {
+            f.shield=Math.max(0,f.shield-x.remaining);
+            burstShield(x);
+          }
         }
         f.status = f.status.filter(x => (x.t -= dt) > 0);
       }
